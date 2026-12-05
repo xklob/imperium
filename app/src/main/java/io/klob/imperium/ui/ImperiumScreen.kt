@@ -1,6 +1,7 @@
 package io.klob.imperium.ui
 
 import android.view.HapticFeedbackConstants
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -42,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -75,6 +77,7 @@ import io.klob.imperium.input.TrackpadGestureEngine
 import io.klob.imperium.settings.ImperiumSettings
 import io.klob.imperium.settings.ScrollBarSide
 import io.klob.imperium.ui.theme.LocalKlobColors
+import io.klob.imperium.ui.theme.klobSurfaceBackground
 
 @Composable
 fun ImperiumScreen(
@@ -83,6 +86,7 @@ fun ImperiumScreen(
     isDragLocked: Boolean,
     isHolding: Boolean,
     isIgnoringBatteryOptimizations: Boolean,
+    rainbowOn: Boolean,
     gestureEngine: TrackpadGestureEngine,
     onScrollWheel: (Int) -> Unit,
     onSendText: (text: String, modifier: Int) -> Unit,
@@ -98,6 +102,9 @@ fun ImperiumScreen(
     onDisconnect: () -> Unit,
     onRefreshHosts: () -> Unit,
     onUpdateSettings: ((ImperiumSettings) -> ImperiumSettings) -> Unit,
+    onVersionTap: () -> Unit,
+    onExitRainbow: () -> Unit,
+    onKeyboardForwardingChanged: (Boolean) -> Unit,
 ) {
     val klob = LocalKlobColors.current
     val view = LocalView.current
@@ -115,6 +122,14 @@ fun ImperiumScreen(
     val isConnected = hidState.connectionState == HidConnectionState.CONNECTED
     val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     var imeShownForSession by remember(keyboardOpen) { mutableStateOf(false) }
+
+    BackHandler(enabled = rainbowOn) {
+        onExitRainbow()
+    }
+
+    SideEffect {
+        onKeyboardForwardingChanged(keyboardOpen && isConnected)
+    }
 
     LaunchedEffect(keyboardOpen, imeVisible) {
         if (keyboardOpen) {
@@ -136,14 +151,14 @@ fun ImperiumScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(klob.surface)
+            .klobSurfaceBackground(klob)
             .statusBarsPadding()
             .navigationBarsPadding()
             .imePadding()
             .drawWithContent {
                 drawContent()
                 if (glowAlpha > 0.01f) {
-                    val red = klob.dragLockRed
+                    val red = klob.error
                     // Layered inward neon glow + crisp outer border
                     val layers = listOf(
                         22.dp.toPx() to 0.10f,
@@ -310,6 +325,7 @@ fun ImperiumScreen(
             },
             onRequestUnrestrictedBattery = onRequestUnrestrictedBattery,
             onUpdateSettings = onUpdateSettings,
+            onVersionTap = onVersionTap,
             onDismiss = { showSettingsDialog = false },
         )
     }
@@ -325,7 +341,7 @@ private fun TopBar(
     val klob = LocalKlobColors.current
     val isConnected = hidState.connectionState == HidConnectionState.CONNECTED
     val statusColor = when {
-        isDragLocked -> klob.dragLockRed
+        isDragLocked -> klob.error
         isConnected -> klob.accent
         hidState.connectionState == HidConnectionState.CONNECTING -> klob.warning
         else -> klob.muted
@@ -443,7 +459,7 @@ private fun TrackpadSurface(
 
     Box(
         modifier = modifier
-            .background(klob.surface)
+            .background(if (klob.isRainbow) Color.Transparent else klob.surface)
             .pointerInput(isConnected) {
                 if (!isConnected) return@pointerInput
                 awaitEachGesture {
@@ -517,7 +533,7 @@ private fun TrackpadSurface(
                 val arm = 6.dp.toPx()
                 val stroke = 1.dp.toPx()
                 val markColor = if (isDragLocked) {
-                    klob.dragLockRed.copy(alpha = 0.55f)
+                    klob.error.copy(alpha = 0.55f)
                 } else {
                     klob.line
                 }
@@ -537,7 +553,7 @@ private fun TrackpadSurface(
                 Text(
                     text = if (isDragLocked) "DRAG LOCK // DOUBLE-TAP TO RELEASE" else "HOLDING",
                     style = MaterialTheme.typography.labelMedium,
-                    color = if (isDragLocked) klob.dragLockRed else klob.accent,
+                    color = if (isDragLocked) klob.error else klob.accent,
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(16.dp),

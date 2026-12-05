@@ -3,6 +3,7 @@ package io.klob.imperium.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,12 +37,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.klob.imperium.BuildConfig
 import io.klob.imperium.hid.HidConnectionState
 import io.klob.imperium.hid.HidUiState
 import io.klob.imperium.settings.ImperiumSettings
@@ -201,6 +204,7 @@ fun SettingsDialog(
     onOpenHosts: () -> Unit,
     onRequestUnrestrictedBattery: () -> Unit,
     onUpdateSettings: ((ImperiumSettings) -> ImperiumSettings) -> Unit,
+    onVersionTap: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val klob = LocalKlobColors.current
@@ -420,6 +424,18 @@ fun SettingsDialog(
                     color = klob.muted,
                 )
             }
+
+            Text(
+                text = "imperium // v${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.bodySmall,
+                color = klob.muted,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .pointerInput(onVersionTap) {
+                        detectTapGestures(onTap = { onVersionTap() })
+                    }
+                    .padding(vertical = 6.dp),
+            )
         }
     }
 }

@@ -11,8 +11,10 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.provider.Settings
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -26,6 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.klob.imperium.hid.BluetoothHidController
 import io.klob.imperium.input.GestureConfig
 import io.klob.imperium.input.GestureScheduler
+import io.klob.imperium.input.KonamiDetector
+import io.klob.imperium.input.KonamiKeyHandler
 import io.klob.imperium.input.MouseOutput
 import io.klob.imperium.input.TrackpadGestureEngine
 import io.klob.imperium.settings.SettingsStore
@@ -39,9 +43,13 @@ class MainActivity : ComponentActivity() {
     private lateinit var gestureEngine: TrackpadGestureEngine
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val konamiDetector = KonamiDetector()
+    private val konamiKeyHandler = KonamiKeyHandler(konamiDetector)
     private var isDragLocked by mutableStateOf(false)
     private var isHolding by mutableStateOf(false)
     private var isIgnoringBatteryOptimizations by mutableStateOf(false)
+    private var rainbowOn by mutableStateOf(false)
+    private var isKeyboardForwardingActive: Boolean = false
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -57,6 +65,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        rainbowOn = savedInstanceState?.getBoolean(STATE_RAINBOW, false) == true
         enableEdgeToEdge()
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -152,13 +161,14 @@ class MainActivity : ComponentActivity() {
                 )
             }
 
-            ImperiumTheme(themeMode = settings.themeMode) {
+            ImperiumTheme(themeMode = settings.themeMode, rainbow = rainbowOn) {
                 ImperiumScreen(
                     hidState = hidState,
                     settings = settings,
                     isDragLocked = isDragLocked,
                     isHolding = isHolding,
                     isIgnoringBatteryOptimizations = isIgnoringBatteryOptimizations,
+                    rainbowOn = rainbowOn,
                     gestureEngine = gestureEngine,
                     onScrollWheel = { ticks -> hidController.sendScroll(ticks) },
                     onSendText = { text, mod -> hidController.sendText(text, mod) },
@@ -177,6 +187,19 @@ class MainActivity : ComponentActivity() {
                     },
                     onRefreshHosts = { hidController.refreshBondedHosts() },
                     onUpdateSettings = { transform -> settingsStore.update(transform) },
+                    onVersionTap = {
+                        if (konamiDetector.onVersionTap(SystemClock.uptimeMillis())) {
+                            rainbowOn = !rainbowOn
+                        }
+                    },
+                    onExitRainbow = {
+                        konamiKeyHandler.reset()
+                        rainbowOn = false
+                    },
+                    onKeyboardForwardingChanged = { active ->
+                        isKeyboardForwardingActive = active
+                        if (active) konamiKeyHandler.reset()
+                    },
                 )
             }
         }
@@ -197,8 +220,36 @@ class MainActivity : ComponentActivity() {
         hidController.setForeground(true)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_RAINBOW, rainbowOn)
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (
+            konamiKeyHandler.onKeyEvent(
+                event = event,
+                ignoreInput = isKeyboardForwardingActive,
+                rainbowOn = rainbowOn,
+                onToggleRainbow = { rainbowOn = !rainbowOn },
+                onExitRainbow = { rainbowOn = false },
+            )
+        ) {
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) {
+            konamiKeyHandler.reset()
+        }
+    }
+
     override fun onPause() {
         super.onPause()
+        konamiKeyHandler.reset()
         hidController.setForeground(false)
         gestureEngine.clearDragLock()
         hidController.releaseAllButtons()
@@ -269,5 +320,9 @@ class MainActivity : ComponentActivity() {
                     startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
                 }
             }
+    }
+
+    companion object {
+        private const val STATE_RAINBOW = "rainbow_on"
     }
 }
