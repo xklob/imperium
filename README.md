@@ -2,7 +2,12 @@
 
 Minimal Bluetooth HID mouse controller for Windows PCs from Android. Zero PC companion software required.
 
-[Download the signed APK](https://github.com/xklob/imperium/releases/latest) · Android 9 or newer
+[Download the signed APK](https://github.com/xklob/imperium/releases/latest) // Android 9 or newer
+
+<p>
+  <img src="docs/screenshots/trackpad-light.png" width="240" alt="imperium trackpad screen in the light theme, asking for Bluetooth permission">
+  <img src="docs/screenshots/settings-dark.png" width="240" alt="imperium settings in the dark theme">
+</p>
 
 ## Features
 
@@ -11,7 +16,7 @@ Minimal Bluetooth HID mouse controller for Windows PCs from Android. Zero PC com
   - **1-finger slide:** Move pointer (adjustable speed + acceleration).
   - **1-finger tap:** Left click.
   - **1-finger press & hold:** Left click-and-hold (drag while holding, release on lift).
-  - **1-finger double-tap:** Toggle **Drag Lock** (locks left click down so you can drag/ratchet across the screen; single taps are ignored while locked; double-tap again to release). Active Drag Lock highlights the screen border with a glowing neon red outline.
+  - **1-finger double-tap:** Toggle **Drag Lock** (locks left click down so you can drag/ratchet across the screen; single taps are ignored while locked; double-tap again to release). Active Drag Lock outlines the screen in the standard error red.
   - **2-finger tap:** Right click.
   - **2-finger double-tap:** Double click.
   - **Edge scroll bar:** Always-present vertical scroll bar on the right or left edge (configurable in Settings, with adjustable scroll speed and natural scroll toggle).

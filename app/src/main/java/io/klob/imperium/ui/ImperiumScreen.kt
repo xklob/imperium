@@ -551,7 +551,7 @@ private fun TrackpadSurface(
 
             if (isDragLocked || isHolding) {
                 Text(
-                    text = if (isDragLocked) "DRAG LOCK // DOUBLE-TAP TO RELEASE" else "HOLDING",
+                    text = if (isDragLocked) "Drag lock. Double-tap to release." else "Holding",
                     style = MaterialTheme.typography.labelMedium,
                     color = if (isDragLocked) klob.error else klob.accent,
                     modifier = Modifier
@@ -632,10 +632,10 @@ private fun DisconnectedPrompt(
 
                     lastHost != null && hidState.connectionState == HidConnectionState.DISCONNECTED -> {
                         PrimaryActionButton(
-                            label = "RECONNECT",
+                            label = "Reconnect",
                             onClick = { onConnectHost(lastHost.address) },
                         )
-                        SecondaryActionButton("HOSTS", onClick = onOpenHosts)
+                        SecondaryActionButton("Hosts", onClick = onOpenHosts)
                     }
 
                     else -> {

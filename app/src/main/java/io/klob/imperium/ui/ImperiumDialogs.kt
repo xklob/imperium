@@ -124,7 +124,7 @@ fun HostsDialog(
                     else -> PrimaryActionButton("MAKE DISCOVERABLE", onClick = onMakeDiscoverable)
                 }
                 if (hidState.connectionState == HidConnectionState.CONNECTED) {
-                    SecondaryActionButton("DISCONNECT", onClick = onDisconnect)
+                    SecondaryActionButton("Disconnect", onClick = onDisconnect)
                 }
             }
 
@@ -181,7 +181,7 @@ fun HostsDialog(
                                 )
                             }
                             Text(
-                                text = if (isThisConnected) "CONNECTED" else "CONNECT",
+                                text = if (isThisConnected) "Connected" else "Connect",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (isThisConnected) klob.accent else klob.text,
                             )
@@ -265,7 +265,7 @@ fun SettingsDialog(
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
-                SecondaryActionButton("HOSTS", onClick = onOpenHosts)
+                SecondaryActionButton("Hosts", onClick = onOpenHosts)
             }
 
             Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(klob.line))
@@ -279,6 +279,12 @@ fun SettingsDialog(
                 Text("Appearance", style = MaterialTheme.typography.titleSmall, color = klob.text)
                 Row(modifier = Modifier.border(1.dp, klob.line)) {
                     ThemeIconOption(
+                        icon = Icons.Outlined.SettingsBrightness,
+                        label = "System theme",
+                        selected = settings.themeMode == ThemeMode.SYSTEM,
+                        onClick = { onUpdateSettings { it.copy(themeMode = ThemeMode.SYSTEM) } },
+                    )
+                    ThemeIconOption(
                         icon = Icons.Outlined.LightMode,
                         label = "Light theme",
                         selected = settings.themeMode == ThemeMode.LIGHT,
@@ -289,12 +295,6 @@ fun SettingsDialog(
                         label = "Dark theme",
                         selected = settings.themeMode == ThemeMode.DARK,
                         onClick = { onUpdateSettings { it.copy(themeMode = ThemeMode.DARK) } },
-                    )
-                    ThemeIconOption(
-                        icon = Icons.Outlined.SettingsBrightness,
-                        label = "System theme",
-                        selected = settings.themeMode == ThemeMode.SYSTEM,
-                        onClick = { onUpdateSettings { it.copy(themeMode = ThemeMode.SYSTEM) } },
                     )
                 }
             }
@@ -348,12 +348,12 @@ fun SettingsDialog(
                 Text("Scroll Bar Side", style = MaterialTheme.typography.titleSmall, color = klob.text)
                 Row(modifier = Modifier.border(1.dp, klob.line)) {
                     SegmentOption(
-                        label = "LEFT",
+                        label = "Left",
                         selected = settings.scrollBarSide == ScrollBarSide.LEFT,
                         onClick = { onUpdateSettings { it.copy(scrollBarSide = ScrollBarSide.LEFT) } },
                     )
                     SegmentOption(
-                        label = "RIGHT",
+                        label = "Right",
                         selected = settings.scrollBarSide == ScrollBarSide.RIGHT,
                         onClick = { onUpdateSettings { it.copy(scrollBarSide = ScrollBarSide.RIGHT) } },
                     )
@@ -409,7 +409,7 @@ fun SettingsDialog(
                     )
                 }
                 if (!isIgnoringBatteryOptimizations) {
-                    SecondaryActionButton("DISABLE", onClick = onRequestUnrestrictedBattery)
+                    SecondaryActionButton("Disable", onClick = onRequestUnrestrictedBattery)
                 }
             }
 

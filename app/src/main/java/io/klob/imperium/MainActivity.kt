@@ -225,6 +225,8 @@ class MainActivity : ComponentActivity() {
         outState.putBoolean(STATE_RAINBOW, rainbowOn)
     }
 
+    // androidx marks this override on ComponentActivity as library-restricted. It is the plain platform key hook.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (
             konamiKeyHandler.onKeyEvent(
